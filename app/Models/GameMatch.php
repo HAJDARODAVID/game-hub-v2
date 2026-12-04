@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class GameMatch extends Model
 {
-    protected $fillable = ['room_id', 'status', 'state', 'winner_id', 'forfeited_by', 'rematch_votes', 'started_at', 'finished_at'];
+    protected $fillable = ['room_id', 'status', 'state', 'winner_id', 'winner_ids', 'forfeited_by', 'rematch_votes', 'started_at', 'finished_at'];
 
     protected $attributes = [
         'status' => 'playing',
@@ -22,6 +22,7 @@ class GameMatch extends Model
         return [
             'status' => MatchStatus::class,
             'state' => 'array',
+            'winner_ids' => 'array',
             'rematch_votes' => 'array',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
@@ -45,7 +46,26 @@ class GameMatch extends Model
 
     public function isDraw(): bool
     {
-        return $this->status === MatchStatus::Finished && $this->winner_id === null && $this->forfeited_by === null;
+        return $this->status === MatchStatus::Finished && $this->winnerIds() === [] && $this->forfeited_by === null;
+    }
+
+    /**
+     * Everyone who won: one player, a whole team, or nobody (draw / still playing).
+     *
+     * @return list<int>
+     */
+    public function winnerIds(): array
+    {
+        if ($this->winner_ids) {
+            return array_map('intval', $this->winner_ids);
+        }
+
+        return $this->winner_id !== null ? [(int) $this->winner_id] : [];
+    }
+
+    public function isWinner(User|int $user): bool
+    {
+        return in_array($user instanceof User ? $user->id : $user, $this->winnerIds(), true);
     }
 
     /** Ended because a player left mid-game. */

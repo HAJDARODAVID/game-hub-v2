@@ -6,6 +6,10 @@ use App\Broadcasting\RoomEvents;
 use App\Enums\InviteStatus;
 use App\Enums\MatchStatus;
 use App\Enums\RoomStatus;
+use App\Games\Contracts\DecidesForfeits;
+use App\Games\GameRegistry;
+use App\Games\GameResult;
+use App\Models\GameMatch;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -14,6 +18,8 @@ use Illuminate\Support\Facades\Gate;
 
 class CloseRoom extends RoomAction
 {
+    public function __construct(private GameRegistry $games) {}
+
     /**
      * Close a room:
      *  - waiting room: only the host can close it
@@ -49,8 +55,8 @@ class CloseRoom extends RoomAction
     }
 
     /**
-     * End the running match: the leaving player loses. With exactly one opponent left,
-     * that opponent wins; with several, nobody is declared winner.
+     * End the running match: the leaving player loses. Team games decide who wins
+     * (see DecidesForfeits); otherwise a lone opponent wins and with several nobody does.
      */
     private function forfeit(Room $room, User $leaver): void
     {
@@ -60,13 +66,27 @@ class CloseRoom extends RoomAction
             return;
         }
 
-        $opponents = $room->players()->where('user_id', '!=', $leaver->id)->pluck('user_id');
+        $result = $this->forfeitResult($room, $match, $leaver);
 
         $match->update([
             'status' => MatchStatus::Finished,
-            'winner_id' => $opponents->count() === 1 ? $opponents->first() : null,
+            'winner_id' => $result->winnerId,
+            'winner_ids' => $result->winnerIds ?: null,
             'forfeited_by' => $leaver->id,
             'finished_at' => now(),
         ]);
+    }
+
+    private function forfeitResult(Room $room, GameMatch $match, User $leaver): GameResult
+    {
+        $engine = $this->games->has($room->game) ? $this->games->for($room->game) : null;
+
+        if ($engine instanceof DecidesForfeits) {
+            return $engine->forfeitResult($match->state, $leaver->id);
+        }
+
+        $opponents = $room->players()->where('user_id', '!=', $leaver->id)->pluck('user_id');
+
+        return $opponents->count() === 1 ? GameResult::win((int) $opponents->first()) : GameResult::draw();
     }
 }

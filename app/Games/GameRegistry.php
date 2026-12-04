@@ -4,6 +4,7 @@ namespace App\Games;
 
 use App\Games\Contracts\GameEngine;
 use App\Games\Contracts\HasTvDisplay;
+use App\Games\ShadowChase\ShadowChaseEngine;
 use App\Games\TicTacToe\TicTacToeEngine;
 use App\Games\ToeTacTic\ToeTacTicEngine;
 use App\Models\Game;
@@ -19,6 +20,7 @@ class GameRegistry
     private const ENGINES = [
         'tic-tac-toe' => TicTacToeEngine::class,
         'toe-tac-tic' => ToeTacTicEngine::class,
+        'shadow-chase' => ShadowChaseEngine::class,
     ];
 
     public function has(Game|string $game): bool

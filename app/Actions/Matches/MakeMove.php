@@ -47,6 +47,7 @@ class MakeMove extends RoomAction
             if ($result = $engine->result($match->state)) {
                 $match->status = MatchStatus::Finished;
                 $match->winner_id = $result->winnerId;
+                $match->winner_ids = $result->winnerIds ?: null;
                 $match->finished_at = now();
 
                 $room->update(['status' => RoomStatus::Finished, 'finished_at' => now()]);

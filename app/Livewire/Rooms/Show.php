@@ -12,6 +12,7 @@ use App\Actions\Rooms\RespondToInvite;
 use App\Actions\Tv\PairTvScreen;
 use App\Actions\Tv\UnpairTvScreen;
 use App\Enums\RoomStatus;
+use App\Games\Contracts\DecidesForfeits;
 use App\Games\GameRegistry;
 use App\Models\Room;
 use Illuminate\Contracts\View\View;
@@ -267,7 +268,7 @@ class Show extends Component
             return null;   // invited or not seated: nothing to leave
         }
 
-        $opponents = $this->players->reject(fn ($p) => $p->user_id === Auth::id())->map(fn ($p) => $p->user->username)->implode(', ');
+        $opponents = $this->forfeitWinners()->implode(', ');
 
         return match ($this->room->status) {
             RoomStatus::Closed => null,
@@ -283,6 +284,24 @@ class Show extends Component
             ],
             RoomStatus::Finished => ['action' => 'close', 'label' => __('Close room'), 'confirm' => __('Close this room?')],
         };
+    }
+
+    /**
+     * Gamertags of whoever would win if I left the running match: everyone else, or for
+     * team games the side the engine picks (see DecidesForfeits).
+     */
+    private function forfeitWinners()
+    {
+        $others = $this->players->reject(fn ($p) => $p->user_id === Auth::id());
+        $games = app(GameRegistry::class);
+        $engine = $games->has($this->room->game) ? $games->for($this->room->game) : null;
+
+        if ($engine instanceof DecidesForfeits && $this->match?->isPlaying()) {
+            $winners = $engine->forfeitResult($this->match->state, Auth::id())->winnerIds;
+            $others = $others->filter(fn ($p) => in_array($p->user_id, $winners, true));
+        }
+
+        return $others->map(fn ($p) => $p->user->username)->values();
     }
 
     public function render(): View

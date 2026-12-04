@@ -1,0 +1,429 @@
+// Shadow Chase (livewire/games/shadow-chase/board, livewire/tv/games/shadow-chase/board, games/shadow-chase/*)
+$sc-taxi: #e8b63e;
+$sc-bus: #22b3a6;
+$sc-metro: #e0457b;
+$sc-hidden: #9aa3ad;
+$sc-double: $gh-orange;
+$sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden, double: $sc-double);
+
+[x-cloak] {
+    display: none !important;
+}
+
+// Board layout: phone = moves, map, the rest; desktop = map left, moves + the rest right
+.sc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "turn" "map" "side";
+    gap: 1rem;
+
+    @include media-breakpoint-up(lg) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        grid-template-areas: "map turn" "map side";
+        column-gap: 1rem;
+        row-gap: 0;
+
+        &__turn {
+            margin-bottom: 1rem;
+        }
+    }
+
+    &__map {
+        grid-area: map;
+        min-width: 0;
+    }
+
+    &__turn {
+        grid-area: turn;
+    }
+
+    &__side {
+        grid-area: side;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+
+// Map: scrolls on small screens (zoomed in), fits the column from md up
+.sc-map {
+    overflow: auto;
+    max-height: 72vh;
+    background-color: #15181b;
+    -webkit-overflow-scrolling: touch;
+
+    &__svg {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    @include media-breakpoint-down(md) {
+        &__svg {
+            width: 1050px;
+            max-width: none;
+        }
+
+        &--fit .sc-map__svg {
+            width: 100%;
+        }
+    }
+}
+
+// Stations the current player may move to
+.sc-target {
+    fill: rgba($gh-orange, .12);
+    stroke: $gh-orange;
+    stroke-width: 3;
+    cursor: pointer;
+    animation: sc-pulse 1.4s ease-in-out infinite;
+    outline: none;
+
+    &:hover,
+    &:focus-visible,
+    &--selected {
+        fill: rgba($gh-orange, .35);
+        stroke-width: 5;
+        animation: none;
+    }
+}
+
+@keyframes sc-pulse {
+    0%, 100% { stroke-opacity: 1; }
+    50% { stroke-opacity: .35; }
+}
+
+.sc-pawn {
+    pointer-events: none;   // clicks go through to the station / target underneath
+
+    &__halo {
+        opacity: 0;
+    }
+
+    &--me .sc-pawn__halo,
+    &--active .sc-pawn__halo {
+        opacity: 1;
+    }
+
+    &--active .sc-pawn__halo {
+        animation: sc-pulse 1.4s ease-in-out infinite;
+    }
+
+    &--surfaced .sc-pawn__halo {
+        opacity: 1;
+        stroke-width: 5;
+        animation: sc-pulse .9s ease-in-out infinite;
+    }
+}
+
+.sc-legend {
+    display: flex;
+    gap: 1rem;
+    font-size: .8rem;
+    color: rgba($white, .7);
+
+    &__item::before {
+        content: '';
+        display: inline-block;
+        width: 1.5rem;
+        height: 0;
+        margin-right: .35rem;
+        vertical-align: middle;
+    }
+
+    &__item--taxi::before { border-top: 3px solid $sc-taxi; }
+    &__item--bus::before { border-top: 7px solid rgba($sc-bus, .7); }
+    &__item--metro::before { border-top: 3px dashed $sc-metro; }
+}
+
+// Who am I / round tracker
+.sc-role {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem .9rem;
+    background-color: $gh-panel;
+    border-left: 3px solid $gh-orange;
+    color: $white;
+}
+
+.sc-round {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .5rem;
+    color: $white;
+
+    &__surfaced {
+        color: $gh-orange;
+        font-weight: 700;
+    }
+}
+
+// Side panels
+.sc-panel {
+    padding: .75rem;
+    background-color: $gh-card-header;
+    color: $white;
+
+    &--turn {
+        box-shadow: inset 0 0 0 2px $gh-orange;
+    }
+
+    &__title {
+        margin-bottom: .5rem;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: rgba($white, .6);
+    }
+}
+
+// Tickets
+.sc-ticket {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .25rem .55rem;
+    font-weight: 700;
+    color: $gh-bg;
+
+    @each $name, $color in $sc-tickets {
+        &--#{$name} {
+            background-color: $color;
+        }
+    }
+
+    &--hidden {
+        background-color: #0d0d0f;
+        color: $white;
+        box-shadow: inset 0 0 0 1px $sc-hidden;
+    }
+
+    &--empty {
+        opacity: .35;
+    }
+
+    &--small {
+        gap: .2rem;
+        padding: .05rem .3rem;
+        font-size: .7rem;
+    }
+}
+
+// Possible moves
+.sc-moves {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 22rem;
+    overflow-y: auto;
+}
+
+.sc-move {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .35rem 0;
+    border-bottom: 1px solid rgba($white, .08);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &--selected {
+        background-color: rgba($gh-orange, .1);
+    }
+
+    &__station {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 50%;
+        border: 2px solid $sc-taxi;
+        background-color: #262b31;
+        font-weight: 700;
+    }
+}
+
+.sc-ticket-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .35rem .7rem;
+    border: 0;
+    font-size: .85rem;
+    font-weight: 700;
+    color: $gh-bg;
+    cursor: pointer;
+
+    @each $name, $color in $sc-tickets {
+        &--#{$name} {
+            background-color: $color;
+
+            &:hover:not(:disabled) {
+                filter: brightness(1.12);
+            }
+        }
+    }
+
+    &--hidden {
+        background-color: #0d0d0f;
+        color: $white;
+        box-shadow: inset 0 0 0 1px $sc-hidden;
+
+        &:hover:not(:disabled) {
+            background-color: #000;
+        }
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: wait;
+    }
+}
+
+// The Shadow's travel log: one cell per round
+.sc-log {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__cell {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 3.1rem;
+        padding: .15rem;
+        background-color: $gh-card-body;
+        color: rgba($white, .9);
+        font-size: 1rem;
+
+        @each $name, $color in $sc-tickets {
+            &--#{$name} {
+                background-color: rgba($color, .25);
+                box-shadow: inset 0 -3px 0 $color;
+            }
+        }
+
+        &--hidden {
+            background-color: #0d0d0f;
+        }
+
+        &--skip {
+            opacity: .6;
+        }
+
+        &--reveal {
+            outline: 2px solid rgba($gh-orange, .8);
+            outline-offset: -2px;
+        }
+
+        &--now {
+            background-color: rgba($white, .14);
+        }
+    }
+
+    &__round {
+        position: absolute;
+        top: 1px;
+        left: 4px;
+        font-size: .6rem;
+        color: rgba($white, .55);
+    }
+
+    &__station {
+        font-size: .75rem;
+        font-weight: 700;
+        line-height: 1;
+        color: $gh-orange;
+    }
+
+    &__double {
+        position: absolute;
+        top: 1px;
+        right: 3px;
+        font-size: .6rem;
+        font-weight: 700;
+        color: $sc-double;
+    }
+
+    &__eye {
+        color: rgba($gh-orange, .5);
+        font-size: .8rem;
+    }
+}
+
+// Players and their tickets
+.sc-players {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sc-player {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .4rem .25rem;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid rgba($white, .08);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &--active {
+        border-left-color: $gh-orange;
+        background-color: rgba($gh-orange, .07);
+    }
+
+    &__icon {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.9rem;
+        height: 1.9rem;
+        border-radius: 50%;
+        font-weight: 700;
+        color: #111;
+
+        &--shadow {
+            background-color: #0d0d0f;
+            color: $gh-orange;
+            box-shadow: inset 0 0 0 2px $gh-orange;
+        }
+    }
+
+    &__name {
+        flex-grow: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        small {
+            display: block;
+            color: rgba($white, .55);
+        }
+    }
+
+    &__tickets {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 3px;
+        max-width: 55%;
+    }
+}

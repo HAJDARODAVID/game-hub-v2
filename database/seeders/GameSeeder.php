@@ -31,6 +31,15 @@ class GameSeeder extends Seeder
                 'max_players' => 2,
                 'sort_order' => 20,
             ],
+            [
+                'slug' => 'shadow-chase',
+                'title' => 'Shadow Chase',
+                'description' => 'One player hides somewhere in the city, the detectives hunt them down by taxi, bus and metro. Catch the Shadow within 24 rounds.',
+                'cover' => 'img/games/covers/shadow-chase.svg',
+                'min_players' => 2,
+                'max_players' => 6,
+                'sort_order' => 30,
+            ],
         ];
 
         foreach ($games as $game) {
