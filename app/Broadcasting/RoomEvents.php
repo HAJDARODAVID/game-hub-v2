@@ -4,7 +4,9 @@ namespace App\Broadcasting;
 
 use App\Events\PlayerUpdated;
 use App\Events\RoomUpdated;
+use App\Events\TvUpdated;
 use App\Models\Room;
+use App\Models\TvScreen;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -31,6 +33,7 @@ class RoomEvents
 
         DB::afterCommit(function () use ($roomId, $extra) {
             static::send(new RoomUpdated($roomId));
+            static::notifyTvs($roomId);
 
             $room = Room::find($roomId);
             $userIds = collect($extra);
@@ -54,7 +57,32 @@ class RoomEvents
     {
         $roomId = $room instanceof Room ? $room->id : $room;
 
-        DB::afterCommit(fn () => static::send(new RoomUpdated($roomId)));
+        DB::afterCommit(function () use ($roomId) {
+            static::send(new RoomUpdated($roomId));
+            static::notifyTvs($roomId);
+        });
+    }
+
+    /** One TV changed (paired or disconnected). */
+    public static function tv(TvScreen|string $screen): void
+    {
+        $key = $screen instanceof TvScreen ? $screen->channel_key : $screen;
+
+        DB::afterCommit(fn () => static::send(new TvUpdated($key)));
+    }
+
+    /** Every TV showing this room re-renders too. */
+    private static function notifyTvs(int $roomId): void
+    {
+        try {
+            $keys = TvScreen::where('room_id', $roomId)->pluck('channel_key');
+        } catch (Throwable $e) {
+            Log::warning('TV screens not notified: ' . $e->getMessage());
+
+            return;
+        }
+
+        $keys->each(fn (string $key) => static::send(new TvUpdated($key)));
     }
 
     private static function send(object $event): void

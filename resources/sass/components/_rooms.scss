@@ -41,8 +41,16 @@
 }
 
 // Door icon in the room header: close / leave the room, or leave the game
-.room-exit-btn {
+.room-exit-btn,
+.room-tv-btn {
     flex-shrink: 0;
+}
+
+// "Show on TV" panel (host), opened by the TV icon in the room header
+.tv-panel {
+    padding: .75rem 1rem;
+    background-color: $gh-panel;
+    border-left: 3px solid $gh-orange;
 }
 
 // Lobby statistics tiles (livewire/lobby/rooms)

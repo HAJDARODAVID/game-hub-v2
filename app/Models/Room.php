@@ -64,6 +64,12 @@ class Room extends Model
         return $this->hasMany(GameMatch::class);
     }
 
+    /** TVs currently showing this room. */
+    public function tvScreens(): HasMany
+    {
+        return $this->hasMany(TvScreen::class);
+    }
+
     /** The current or most recent match. */
     public function latestMatch(): HasOne
     {

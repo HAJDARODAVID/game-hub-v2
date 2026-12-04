@@ -11,6 +11,19 @@
         </div>
         <span class="badge {{ $room->status->badge() }}">{{ $room->status->label() }}</span>
 
+        {{-- Show the board on a TV (host only, games that support it) --}}
+        @if ($this->canUseTv)
+            <button type="button" class="btn btn-sm rounded-0 room-tv-btn {{ $this->tvScreens->isNotEmpty() ? 'btn-gh-orange' : 'btn-outline-light' }}"
+                aria-controls="tv-panel"
+                onclick="const p = document.getElementById('tv-panel'); p.hidden = ! p.hidden; if (! p.hidden) p.querySelector('input').focus();"
+                title="{{ __('Show on TV') }}" aria-label="{{ __('Show on TV') }}">
+                <i class="bi bi-tv"></i>
+                @if ($this->tvScreens->count() > 1)
+                    <small>{{ $this->tvScreens->count() }}</small>
+                @endif
+            </button>
+        @endif
+
         {{-- Always-visible exit: close / leave the room, or leave the game (forfeit) during a match --}}
         @if ($exit = $this->exit)
             <button type="button" class="btn btn-sm btn-outline-danger rounded-0 room-exit-btn"
@@ -22,6 +35,38 @@
             </button>
         @endif
     </div>
+
+    {{-- TV panel: opened by the TV button; stays open after a failed code so the error is visible --}}
+    @if ($this->canUseTv)
+        <div class="tv-panel mb-3" id="tv-panel" wire:ignore.self @if (! $errors->has('tvCode')) hidden @endif>
+            <form wire:submit="pairTv" class="mb-2">
+                <label for="tv-code" class="form-label text-white small mb-1">
+                    {{ __('Open :url on the TV and enter the code it shows:', ['url' => route('tv')]) }}
+                </label>
+                <div class="input-group has-validation">
+                    <span class="input-group-text"><i class="bi bi-tv"></i></span>
+                    <input type="text" id="tv-code" class="form-control rounded-0 text-uppercase @error('tvCode') is-invalid @enderror"
+                        wire:model="tvCode" maxlength="12" placeholder="{{ __('TV code') }}" autocomplete="off" autocapitalize="characters" required>
+                    <button type="submit" class="btn btn-gh-orange" wire:loading.attr="disabled" wire:target="pairTv">{{ __('Connect') }}</button>
+                    @error('tvCode')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </form>
+
+            @forelse ($this->tvScreens as $tv)
+                <div class="d-flex align-items-center gap-2 py-1" wire:key="tv-{{ $tv->id }}">
+                    <i class="bi bi-tv text-warning"></i>
+                    <span class="text-white flex-grow-1">{{ __('TV :n is showing this room', ['n' => $loop->iteration]) }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-light rounded-0" wire:click="unpairTv({{ $tv->id }})" aria-label="{{ __('Disconnect TV') }}">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            @empty
+                <p class="text-white-50 small mb-0">{{ __('No TV connected.') }}</p>
+            @endforelse
+        </div>
+    @endif
 
     @error('room')
         <div class="alert alert-danger rounded-0">{{ $message }}</div>

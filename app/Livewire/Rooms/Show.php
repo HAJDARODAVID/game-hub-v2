@@ -9,6 +9,8 @@ use App\Actions\Rooms\CloseRoom;
 use App\Actions\Rooms\InvitePlayer;
 use App\Actions\Rooms\LeaveRoom;
 use App\Actions\Rooms\RespondToInvite;
+use App\Actions\Tv\PairTvScreen;
+use App\Actions\Tv\UnpairTvScreen;
 use App\Enums\RoomStatus;
 use App\Games\GameRegistry;
 use App\Models\Room;
@@ -32,6 +34,9 @@ class Show extends Component
     public Room $room;
 
     public string $username = '';
+
+    /** Pairing code typed by the host, as shown on the TV. */
+    public string $tvCode = '';
 
     /**
      * Re-check access on every follow-up request (polling, button clicks),
@@ -88,6 +93,41 @@ class Show extends Component
         $games = app(GameRegistry::class);
 
         return $games->has($this->room->game) ? $games->for($this->room->game)->boardComponent() : null;
+    }
+
+    /** The host may show this room on a TV (the game supports it and the room is still open). */
+    #[Computed]
+    public function canUseTv(): bool
+    {
+        return $this->isHost
+            && $this->room->status !== RoomStatus::Closed
+            && app(GameRegistry::class)->tvComponent($this->room->game) !== null;
+    }
+
+    /** TVs showing this room right now. */
+    #[Computed]
+    public function tvScreens()
+    {
+        return $this->room->tvScreens()->orderBy('paired_at')->get();
+    }
+
+    public function pairTv(): void
+    {
+        $this->resetErrorBag();
+
+        app(PairTvScreen::class)->handle($this->room, Auth::user(), $this->tvCode);
+
+        $this->reset('tvCode');
+        unset($this->tvScreens);
+    }
+
+    public function unpairTv(int $screenId): void
+    {
+        $this->resetErrorBag();
+
+        app(UnpairTvScreen::class)->handle($this->room, Auth::user(), $screenId);
+
+        unset($this->tvScreens);
     }
 
     /** Host can start the first match of a waiting room. */

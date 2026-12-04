@@ -3,6 +3,7 @@
 namespace App\Games\TicTacToe;
 
 use App\Games\Contracts\GameEngine;
+use App\Games\Contracts\HasTvDisplay;
 use App\Games\GameResult;
 use App\Games\InvalidMove;
 use InvalidArgumentException;
@@ -18,7 +19,7 @@ use InvalidArgumentException;
  *
  * Move: ["cell" => 0–8]
  */
-class TicTacToeEngine implements GameEngine
+class TicTacToeEngine implements GameEngine, HasTvDisplay
 {
     private const LINES = [
         [0, 1, 2], [3, 4, 5], [6, 7, 8],   // rows
@@ -100,5 +101,10 @@ class TicTacToeEngine implements GameEngine
     public function boardComponent(): string
     {
         return 'games.tic-tac-toe.board';
+    }
+
+    public function tvComponent(): string
+    {
+        return 'tv.games.tic-tac-toe.board';
     }
 }

@@ -1,0 +1,232 @@
+// TV display (layouts/tv, livewire/tv/*). Sized from the viewport so it reads from the sofa.
+.tv-body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: $gh-bg;
+    color: $white;
+    overflow: hidden;
+    cursor: none;   // no mouse on a TV
+}
+
+.tv-screen {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 3vh 4vw;
+}
+
+.tv-brand {
+    font-size: 4vh;
+    font-weight: 700;
+    letter-spacing: .05em;
+
+    span {
+        color: $gh-orange;
+    }
+
+    &--small {
+        font-size: 2.5vh;
+    }
+}
+
+// Not paired: big pairing code
+.tv-pair {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 3vh;
+
+    &__hint {
+        font-size: 3.5vh;
+        color: rgba($white, .8);
+        margin: 0;
+    }
+
+    &__small {
+        font-size: 2.2vh;
+        color: rgba($white, .5);
+        margin: 0;
+    }
+}
+
+.tv-code {
+    display: flex;
+    gap: 1.5vh;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 12vh;
+        height: 16vh;
+        background-color: $gh-card-header;
+        border-bottom: .6vh solid $gh-orange;
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 11vh;
+        font-weight: 700;
+    }
+}
+
+// Paired
+.tv-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2vw;
+    padding-bottom: 2vh;
+    border-bottom: 1px solid rgba($white, .1);
+
+    &__room {
+        text-align: right;
+        min-width: 0;
+    }
+
+    &__name {
+        font-size: 3.5vh;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__game {
+        font-size: 2.2vh;
+        color: rgba($white, .6);
+    }
+}
+
+.tv-waiting {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3vh;
+    font-size: 3vh;
+
+    h2 {
+        font-size: 5vh;
+        margin: 0;
+    }
+
+    &__players {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2vh 3vw;
+        font-size: 4vh;
+
+        .seat {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 5vh;
+            height: 5vh;
+            margin-right: 1vw;
+            background-color: $gh-card-header;
+            color: rgba($white, .7);
+            font-size: 2.5vh;
+        }
+    }
+
+    &__count {
+        color: rgba($white, .5);
+        margin: 0;
+    }
+}
+
+// Game boards (livewire/tv/games/*)
+.tv-game {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5vh;
+    padding-top: 2vh;
+}
+
+.tv-status {
+    font-size: 5vh;
+    font-weight: 700;
+    color: $gh-orange;
+
+    &--over {
+        color: $white;
+    }
+}
+
+.tv-rule {
+    margin: 0;
+    font-size: 2.4vh;
+    color: rgba($white, .6);
+}
+
+.tv-players {
+    display: flex;
+    align-items: center;
+    gap: 3vw;
+    font-size: 3.5vh;
+
+    &__vs {
+        color: rgba($white, .5);
+    }
+}
+
+.tv-player {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+    padding: .5vh 1.5vw;
+    border-bottom: .5vh solid transparent;
+
+    &--active {
+        border-bottom-color: $gh-orange;
+    }
+}
+
+.tv-board {
+    display: grid;
+    gap: 1vh;
+    width: min(58vh, 90vw);
+
+    &--3 {
+        grid-template-columns: repeat(3, 1fr);
+
+        .ttt-mark {
+            font-size: 13vh;
+        }
+    }
+
+    &--4 {
+        grid-template-columns: repeat(4, 1fr);
+
+        .ttt-mark {
+            font-size: 9.5vh;
+        }
+    }
+}
+
+.tv-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: $gh-card-header;
+
+    &--win {
+        background-color: rgba($gh-orange, .2);
+        box-shadow: inset 0 0 0 .5vh $gh-orange;
+    }
+
+    &--lose {
+        background-color: rgba($danger, .2);
+        box-shadow: inset 0 0 0 .5vh $danger;
+    }
+}

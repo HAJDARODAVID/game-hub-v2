@@ -3,6 +3,7 @@
 namespace App\Games\ToeTacTic;
 
 use App\Games\Contracts\GameEngine;
+use App\Games\Contracts\HasTvDisplay;
 use App\Games\GameResult;
 use App\Games\InvalidMove;
 use InvalidArgumentException;
@@ -20,7 +21,7 @@ use InvalidArgumentException;
  *
  * Move: ["cell" => 0–15]
  */
-class ToeTacTicEngine implements GameEngine
+class ToeTacTicEngine implements GameEngine, HasTvDisplay
 {
     public const SIZE = 4;
 
@@ -135,5 +136,10 @@ class ToeTacTicEngine implements GameEngine
     public function boardComponent(): string
     {
         return 'games.toe-tac-tic.board';
+    }
+
+    public function tvComponent(): string
+    {
+        return 'tv.games.toe-tac-tic.board';
     }
 }

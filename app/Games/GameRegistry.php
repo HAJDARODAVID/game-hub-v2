@@ -3,6 +3,7 @@
 namespace App\Games;
 
 use App\Games\Contracts\GameEngine;
+use App\Games\Contracts\HasTvDisplay;
 use App\Games\TicTacToe\TicTacToeEngine;
 use App\Games\ToeTacTic\ToeTacTicEngine;
 use App\Models\Game;
@@ -34,6 +35,18 @@ class GameRegistry
         }
 
         return app(self::ENGINES[$slug]);
+    }
+
+    /** Livewire component for the TV view, or null when the game can't be shown on a TV. */
+    public function tvComponent(Game|string $game): ?string
+    {
+        if (! $this->has($game)) {
+            return null;
+        }
+
+        $engine = $this->for($game);
+
+        return $engine instanceof HasTvDisplay ? $engine->tvComponent() : null;
     }
 
     private function slug(Game|string $game): string
