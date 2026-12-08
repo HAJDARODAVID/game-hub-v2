@@ -36,12 +36,12 @@
             @if ($playing)
                 @if ($view['myTurn'])
                     @if ($view['role'] === 'shadow')
-                        {{ $view['double'] ? __('Your turn — second move of your double move') : __('Your turn — move the Shadow') }}
+                        {{ $view['double'] ? __('Your turn — second move of your double move') : __('Your turn — move Jack') }}
                     @else
                         {{ __('Your turn — move your detective') }}
                     @endif
                 @elseif ($view['phase'] === 'shadow')
-                    {{ __('The Shadow is moving…') }}
+                    {{ __('Jack is moving…') }}
                 @else
                     {{ __('Waiting for :names', ['names' => implode(', ', $waitingFor)]) }}
                 @endif
@@ -55,16 +55,16 @@
                 @endif
             @elseif ($view['winner'] === 'detectives')
                 @if ($view['caughtBy'] === $me)
-                    <i class="bi bi-trophy-fill me-1"></i>{{ __('You caught the Shadow on station :n!', ['n' => $caughtAt]) }}
+                    <i class="bi bi-trophy-fill me-1"></i>{{ __('You caught Jack on station :n!', ['n' => $caughtAt]) }}
                 @elseif ($view['role'] === 'shadow')
                     {{ __(':name caught you on station :n', ['name' => $names[$view['caughtBy']] ?? '', 'n' => $caughtAt]) }}
                 @else
-                    <i class="bi bi-trophy-fill me-1"></i>{{ __(':name caught the Shadow on station :n — detectives win!', ['name' => $names[$view['caughtBy']] ?? '', 'n' => $caughtAt]) }}
+                    <i class="bi bi-trophy-fill me-1"></i>{{ __(':name caught Jack on station :n — detectives win!', ['name' => $names[$view['caughtBy']] ?? '', 'n' => $caughtAt]) }}
                 @endif
             @elseif ($view['role'] === 'shadow')
                 <i class="bi bi-trophy-fill me-1"></i>{{ __('You escaped — you win!') }}
             @else
-                {{ __(':name escaped — the Shadow wins', ['name' => $shadowName]) }}
+                {{ __('Jack (:name) escaped', ['name' => $shadowName]) }}
             @endif
         </span>
     </div>
@@ -75,7 +75,7 @@
             <div class="hfj-role hfj-role--shadow mb-3">
                 <span class="hfj-player__icon hfj-player__icon--shadow"><i class="bi bi-incognito" aria-hidden="true"></i></span>
                 <div>
-                    <strong>{{ __('You are the Shadow') }}</strong>
+                    <strong>{{ __('You are Jack') }}</strong>
                     <div class="small text-white-50">{{ __('Stay hidden for :n rounds. Everyone sees which ticket you use, and you surface in rounds :reveals.', ['n' => $view['rounds'], 'reveals' => implode(', ', HuntForJackEngine::REVEAL_ROUNDS)]) }}</div>
                 </div>
             </div>
@@ -84,7 +84,7 @@
                 <span class="hfj-player__icon" style="background-color: {{ $myDetective['color'] }}">{{ $myDetective['number'] }}</span>
                 <div>
                     <strong>{{ __('You are a detective') }}</strong>
-                    <div class="small text-white-50">{{ __('Land on the station where :name is hiding. Every ticket you use goes to the Shadow.', ['name' => $shadowName]) }}</div>
+                    <div class="small text-white-50">{{ __('Land on the station where Jack (:name) is hiding. Every ticket you use goes to Jack.', ['name' => $shadowName]) }}</div>
                 </div>
             </div>
         @endif
@@ -93,9 +93,9 @@
         <div class="hfj-round mb-3">
             <span>{{ __('Round') }} <strong>{{ $view['round'] }}</strong>/{{ $view['rounds'] }}</span>
             @if ($playing && $view['shadow']['surfaced'])
-                <span class="hfj-round__surfaced"><i class="bi bi-eye-fill me-1"></i>{{ __('The Shadow surfaced on station :n!', ['n' => collect($view['log'])->last()['station']]) }}</span>
+                <span class="hfj-round__surfaced"><i class="bi bi-eye-fill me-1"></i>{{ __('Jack surfaced on station :n!', ['n' => collect($view['log'])->last()['station']]) }}</span>
             @elseif ($playing && $view['nextReveal'])
-                <span class="text-white-50">· {{ __('the Shadow surfaces in round :n', ['n' => $view['nextReveal']]) }}</span>
+                <span class="text-white-50">· {{ __('Jack surfaces in round :n', ['n' => $view['nextReveal']]) }}</span>
             @endif
         </div>
 
@@ -173,7 +173,7 @@
             </div>
             @endif
 
-            {{-- Tickets, the Shadow's log, players --}}
+            {{-- Tickets, Jack's log, players --}}
             <div class="hfj-layout__side">
                 @if ($view['role'])
                     <div class="hfj-panel">
@@ -187,7 +187,7 @@
                 @endif
 
                 <div class="hfj-panel">
-                    <div class="hfj-panel__title">{{ __("The Shadow's moves") }}</div>
+                    <div class="hfj-panel__title">{{ __("Jack's moves") }}</div>
                     @include('games.hunt-for-jack.log', ['view' => $view])
                 </div>
 

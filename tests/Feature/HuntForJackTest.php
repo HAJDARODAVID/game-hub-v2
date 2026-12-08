@@ -59,10 +59,10 @@ class HuntForJackTest extends TestCase
     }
 
     /**
-     * Start a match with known positions: the Shadow on a taxi station, ana one taxi ride away
-     * from the Shadow's first hideout, bo far away.
+     * Start a match with known positions: Jack on a taxi station, ana one taxi ride away
+     * from Jack's first hideout, bo far away.
      *
-     * @return array{GameMatch, int, int} match, the Shadow's hideout, ana's start
+     * @return array{GameMatch, int, int} match, Jack's hideout, ana's start
      */
     private function startWithPositions(Room $room): array
     {
@@ -182,7 +182,7 @@ class HuntForJackTest extends TestCase
         [$match, $hideout] = $this->startWithPositions($this->room());
 
         Livewire::actingAs($this->host)->test(Board::class, ['match' => $match])
-            ->assertSee('Your turn — move the Shadow')
+            ->assertSee('Your turn — move Jack')
             ->assertSeeHtml('hfj-target')
             ->call('travel', $hideout, 'taxi')
             ->assertHasNoErrors();
@@ -208,7 +208,7 @@ class HuntForJackTest extends TestCase
         $board = Livewire::actingAs($this->ana)->test(Board::class, ['match' => $match])
             ->assertSee('Your turn — move your detective')
             ->assertDontSeeHtml('hfj-pawn--shadow')
-            ->assertDontSee('The Shadow: host');
+            ->assertDontSee('Jack: host');
 
         // The snapshot sent to the browser only identifies the match; it never carries its state
         $this->assertSame(['class' => GameMatch::class, 'key' => $match->id, 's' => 'mdl'], $board->snapshot['data']['match'][1]);
@@ -216,7 +216,7 @@ class HuntForJackTest extends TestCase
 
         Livewire::actingAs($this->host)->test(Board::class, ['match' => $match])
             ->assertSeeHtml('hfj-pawn--shadow')
-            ->assertSee('You are the Shadow');
+            ->assertSee('You are Jack');
 
         $screen = TvScreen::create();
         $screen->issueCode();
@@ -244,7 +244,7 @@ class HuntForJackTest extends TestCase
 
         Livewire::actingAs($this->bo)->test(Board::class, ['match' => $match->fresh()])
             ->assertSeeHtml('hfj-pawn--surfaced')
-            ->assertSee("The Shadow surfaced on station {$station}!");
+            ->assertSee("Jack surfaced on station {$station}!");
     }
 
     // ---- The rename from Shadow Chase ---------------------------------------------------
@@ -297,9 +297,9 @@ class HuntForJackTest extends TestCase
         $match = $this->move($this->move($match, $this->host, $hideout), $this->ana, $hideout);
 
         Livewire::actingAs($this->ana)->test(Board::class, ['match' => $match])
-            ->assertSee("You caught the Shadow on station {$hideout}!");
+            ->assertSee("You caught Jack on station {$hideout}!");
         Livewire::actingAs($this->bo)->test(Board::class, ['match' => $match])
-            ->assertSee("ana caught the Shadow on station {$hideout} — detectives win!");
+            ->assertSee("ana caught Jack on station {$hideout} — detectives win!");
         Livewire::actingAs($this->host)->test(Board::class, ['match' => $match])
             ->assertSee("ana caught you on station {$hideout}");
     }

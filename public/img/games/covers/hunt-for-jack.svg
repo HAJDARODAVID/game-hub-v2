@@ -34,7 +34,7 @@
   </g>
   <circle cx="60" cy="66" r="9" fill="none" stroke="#a8323a" stroke-width="2"/>
   <circle cx="215" cy="72" r="9" fill="none" stroke="#a8323a" stroke-width="2"/>
-  <!-- detectives and the Shadow's last sighting -->
+  <!-- detectives and Jack's last sighting -->
   <g stroke="#fff" stroke-width="1.6">
     <path d="M95 16 L89 3 A8.5 8.5 0 1 1 101 3 Z" fill="#2f6fdc"/>
     <path d="M270 46 L264 33 A8.5 8.5 0 1 1 276 33 Z" fill="#3f9b2f"/>

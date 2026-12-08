@@ -11,41 +11,42 @@ use InvalidArgumentException;
 use Random\Randomizer;
 
 /**
- * Hidden-movement chase across London, 1888 (see CityMap). One player is the Shadow and moves
- * in secret; everyone else is a detective trying to land on the Shadow's station.
+ * Hidden-movement chase across London, 1888 (see CityMap). One player is Jack and moves
+ * in secret; everyone else is a detective trying to land on Jack's station.
  *
  * Rules:
- *  - The match lasts 24 rounds. Each round the Shadow moves first, then every detective moves
- *    once, in any order. If no detective has caught the Shadow after round 24, the Shadow wins.
+ *  - The match lasts 24 rounds. Each round Jack moves first, then every detective moves
+ *    once, in any order. If no detective has caught Jack after round 24, Jack wins.
  *  - Moving along a route costs a ticket of that transport: taxi (cab), bus (omnibus) or
  *    metro (Underground).
  *    Detectives start with 15 taxi, 10 bus and 5 metro tickets; every ticket a detective uses
- *    is handed to the Shadow.
- *  - The Shadow starts with 15 taxi, 10 bus, 5 metro, 3 hidden and 2 double tickets.
+ *    is handed to Jack.
+ *  - Jack starts with 15 taxi, 10 bus, 5 metro, 3 hidden and 2 double tickets.
  *    A hidden ticket replaces any transport, and the log only shows "hidden". The Thames
- *    steamers (boat routes) can only be taken with a hidden ticket, so only by the Shadow.
- *    A double ticket lets the Shadow move twice in a row; each move takes one round.
- *  - Everyone sees which ticket the Shadow used each round. The Shadow surfaces (shows their
+ *    steamers (boat routes) can only be taken with a hidden ticket, so only by Jack.
+ *    A double ticket lets Jack move twice in a row; each move takes one round.
+ *  - Everyone sees which ticket Jack used each round. Jack surfaces (shows their
  *    station) after moving in rounds 3, 8, 13, 18 and 24.
- *  - Nobody may move onto a station where a detective stands. A detective who moves onto the
- *    Shadow's station catches them: the detectives win.
+ *  - Nobody may move onto a station where a detective stands. A detective who moves onto
+ *    Jack's station catches them: the detectives win.
  *  - A player with no possible move skips their turn.
  *
- * State:
- *  players     list of user ids: the Shadow first, then the detectives in seat order
- *  shadow      ['player' => id, 'station' => int, 'tickets' => [ticket => count]]
+ * State (Jack is stored and named "shadow" in the state and the code: the game's earlier name,
+ * kept so matches saved before the rename still load):
+ *  players     list of user ids: Jack first, then the detectives in seat order
+ *  shadow      Jack: ['player' => id, 'station' => int, 'tickets' => [ticket => count]]
  *  detectives  list of ['player' => id, 'station' => int, 'tickets' => [...], 'moved' => bool]
  *  round       1–24
  *  phase       'shadow' | 'detectives' | 'over'
  *  double      true between the two moves of a double move
- *  log         the Shadow's moves, one per round:
+ *  log         Jack's moves, one per round:
  *              ['round' => int, 'ticket' => ?string (null: couldn't move), 'station' => int, 'double' => bool]
  *  winner      null | 'shadow' | 'detectives'
  *  caughtBy    null | user id of the detective who made the catch
  *
- * Move: ['station' => int, 'ticket' => 'taxi'|'bus'|'metro'|'hidden', 'double' => bool (Shadow only)]
+ * Move: ['station' => int, 'ticket' => 'taxi'|'bus'|'metro'|'hidden', 'double' => bool (Jack only)]
  *
- * The state holds the Shadow's position: never render it directly, go through view().
+ * The state holds Jack's position: never render it directly, go through view().
  */
 class HuntForJackEngine implements DecidesForfeits, GameEngine, HasTvDisplay
 {
@@ -75,7 +76,7 @@ class HuntForJackEngine implements DecidesForfeits, GameEngine, HasTvDisplay
     }
 
     /**
-     * @param  list<int>  $playerIds  turn order: the first player is the Shadow
+     * @param  list<int>  $playerIds  turn order: the first player is Jack
      * @param  array{stations?: list<int>}  $settings  fixed start stations (same order as the players), for tests
      */
     public function initialState(array $playerIds, array $settings = []): array
@@ -196,7 +197,7 @@ class HuntForJackEngine implements DecidesForfeits, GameEngine, HasTvDisplay
         };
     }
 
-    /** Whoever leaves loses: the Shadow leaving hands the win to every detective, and vice versa. */
+    /** Whoever leaves loses: Jack leaving hands the win to every detective, and vice versa. */
     public function forfeitResult(array $state, int $leaverId): GameResult
     {
         return $leaverId === $state['shadow']['player']
@@ -205,8 +206,8 @@ class HuntForJackEngine implements DecidesForfeits, GameEngine, HasTvDisplay
     }
 
     /**
-     * What one player (or the TV, with null) is allowed to see. The Shadow's station is
-     * only included for the Shadow themself, while they have surfaced, and after the match.
+     * What one player (or the TV, with null) is allowed to see. Jack's station is
+     * only included for Jack's own player, while they have surfaced, and after the match.
      *
      * @return array{
      *     role: 'shadow'|'detective'|null, round: int, rounds: int, phase: string, double: bool,
@@ -347,7 +348,7 @@ class HuntForJackEngine implements DecidesForfeits, GameEngine, HasTvDisplay
         $state['detectives'][$i]['station'] = $station;
         $state['detectives'][$i]['tickets'][$ticket]--;
         $state['detectives'][$i]['moved'] = true;
-        $state['shadow']['tickets'][$ticket]++;   // spent tickets go to the Shadow
+        $state['shadow']['tickets'][$ticket]++;   // spent tickets go to Jack
 
         if ($station === $state['shadow']['station']) {
             $state['phase'] = 'over';
@@ -360,7 +361,7 @@ class HuntForJackEngine implements DecidesForfeits, GameEngine, HasTvDisplay
         return $this->skipStuckDetectives($state);
     }
 
-    /** The Shadow's turn; skipped (logged without a ticket) when they can't go anywhere. */
+    /** Jack's turn; skipped (logged without a ticket) when they can't go anywhere. */
     private function startShadowTurn(array $state): array
     {
         $state['phase'] = 'shadow';
@@ -455,7 +456,7 @@ class HuntForJackEngine implements DecidesForfeits, GameEngine, HasTvDisplay
         if ($transports === ['boat']) {
             return $state['phase'] === 'shadow'
                 ? __('The river boat needs a hidden ticket.')
-                : __('Only the Shadow can slip away by boat.');
+                : __('Only Jack can slip away by boat.');
         }
 
         return $options === null
@@ -475,8 +476,8 @@ class HuntForJackEngine implements DecidesForfeits, GameEngine, HasTvDisplay
     }
 
     /**
-     * Random distinct start stations: the Shadow first, then one per detective.
-     * No detective starts right next to the Shadow (that would be an instant catch).
+     * Random distinct start stations: Jack first, then one per detective.
+     * No detective starts right next to Jack (that would be an instant catch).
      *
      * @return list<int>
      */

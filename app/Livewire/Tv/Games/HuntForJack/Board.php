@@ -8,7 +8,7 @@ use Illuminate\Contracts\View\View;
 
 /**
  * The shared screen: everything the detectives may see, nothing more. The TV is a viewer
- * without a seat, so the Shadow only appears while surfaced (and after the match).
+ * without a seat, so Jack only appears while surfaced (and after the match).
  */
 class Board extends TvBoard
 {

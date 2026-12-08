@@ -1,11 +1,11 @@
-{{-- The Shadow and the detectives with their tickets. Expects $view, $names --}}
+{{-- Jack and the detectives with their tickets. Expects $view, $names --}}
 @php($playing = $view['winner'] === null)
 <ul class="hfj-players">
     <li class="hfj-player @if ($playing && $view['phase'] === 'shadow') hfj-player--active @endif">
         <span class="hfj-player__icon hfj-player__icon--shadow"><i class="bi bi-incognito" aria-hidden="true"></i></span>
         <span class="hfj-player__name">
             {{ $names[$view['shadow']['player']] ?? '?' }}
-            <small>{{ __('the Shadow') }}@if ($view['shadow']['station'] !== null) · {{ __('station :n', ['n' => $view['shadow']['station']]) }}@endif</small>
+            <small>{{ __('Jack') }}@if ($view['shadow']['station'] !== null) · {{ __('station :n', ['n' => $view['shadow']['station']]) }}@endif</small>
         </span>
         <span class="hfj-player__tickets">
             @foreach ($view['shadow']['tickets'] as $ticket => $count)

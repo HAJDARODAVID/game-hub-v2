@@ -28,7 +28,7 @@
         $markers[] = [
             'station' => $view['shadow']['station'], 'kind' => 'shadow', 'color' => $view['shadow']['color'], 'label' => "\u{F777}",
             'active' => $view['phase'] === 'shadow', 'surfaced' => $view['shadow']['surfaced'] && $view['winner'] === null,
-            'title' => __('The Shadow: :name', ['name' => $names[$view['shadow']['player']] ?? '?']),
+            'title' => __('Jack: :name', ['name' => $names[$view['shadow']['player']] ?? '?']),
         ];
     }
     $alt = __('Map of London, 1888');

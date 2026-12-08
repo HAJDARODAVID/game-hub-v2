@@ -34,7 +34,7 @@ class GameSeeder extends Seeder
             [
                 'slug' => 'hunt-for-jack',
                 'title' => 'Hunt for Jack',
-                'description' => 'London, 1888. One player hides in the fog, the detectives hunt them by cab, omnibus and Underground. Catch the Shadow within 24 rounds.',
+                'description' => 'London, 1888. Jack hides in the fog; the detectives hunt him by cab, omnibus and Underground. Catch Jack within 24 rounds.',
                 'cover' => 'img/games/covers/hunt-for-jack.svg',
                 'min_players' => 2,
                 'max_players' => 6,

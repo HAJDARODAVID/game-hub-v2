@@ -64,7 +64,7 @@ class HuntForJackEngineTest extends TestCase
         $this->fail('No free station.');
     }
 
-    /** Shadow on $shadow, detectives far away (Ana, then Bo). */
+    /** Jack on $shadow, detectives far away (Ana, then Bo). */
     private function game(?int $shadow = null, ?array $detectives = null): array
     {
         $shadow ??= $this->stationWith('taxi');
@@ -78,7 +78,7 @@ class HuntForJackEngineTest extends TestCase
         return $this->engine->applyMove($state, $player, ['station' => $station, 'ticket' => $ticket, 'double' => $double]);
     }
 
-    /** Detective moves to any free neighbour by taxi that isn't the Shadow's station. */
+    /** Detective moves to any free neighbour by taxi that isn't Jack's station. */
     private function wander(array $state, int $player): array
     {
         $moves = $this->engine->legalMoves($state, $player);
@@ -362,7 +362,7 @@ class HuntForJackEngineTest extends TestCase
         }
         $this->assertSame($state['shadow']['station'], $this->engine->view($state, self::SHADOW)['shadow']['station']);
 
-        // Rounds 2 and 3: after the round-3 move the Shadow surfaces
+        // Rounds 2 and 3: after the round-3 move Jack surfaces
         for ($round = 1; $round <= 2; $round++) {
             $state = $this->wander($this->wander($state, self::ANA), self::BO);
             $to = array_key_first($this->engine->legalMoves($state, self::SHADOW));
@@ -405,7 +405,7 @@ class HuntForJackEngineTest extends TestCase
         foreach ($state['detectives'] as $i => $detective) {
             $state['detectives'][$i]['tickets'] = ['taxi' => 0, 'bus' => 0, 'metro' => 0];   // stuck: they skip
         }
-        // stuck detectives hand over no tickets: give the Shadow enough to never get stuck
+        // stuck detectives hand over no tickets: give Jack enough to never get stuck
         $state['shadow']['tickets'] = ['taxi' => 99, 'bus' => 99, 'metro' => 99, 'hidden' => 0, 'double' => 0];
 
         for ($round = 1; $round <= HuntForJackEngine::ROUNDS; $round++) {
@@ -456,7 +456,7 @@ class HuntForJackEngineTest extends TestCase
         $state = $this->move($this->game(), self::SHADOW, $this->neighbour($this->stationWith('taxi')));
         $state['shadow']['tickets'] = ['taxi' => 0, 'bus' => 0, 'metro' => 0, 'hidden' => 0, 'double' => 0];
 
-        // Ana's spent ticket goes to the Shadow, so after the round the Shadow can move again
+        // Ana's spent ticket goes to Jack, so after the round Jack can move again
         $state = $this->wander($this->wander($state, self::ANA), self::BO);
 
         $this->assertSame('shadow', $state['phase']);
@@ -475,7 +475,7 @@ class HuntForJackEngineTest extends TestCase
         [$pier, $nextPier] = collect(CityMap::ROUTES)->first(fn ($r) => $r[2] === 'boat'
             && count(array_filter(CityMap::routesFrom($r[0]), fn ($x) => $x[0] === $r[1])) === 1);
 
-        // The Shadow can sail with a hidden ticket...
+        // Jack can sail with a hidden ticket...
         $state = $this->game($pier);
         $this->assertSame(['hidden'], $this->engine->legalMoves($state, self::SHADOW)[$nextPier]);
 
@@ -496,7 +496,7 @@ class HuntForJackEngineTest extends TestCase
         $this->assertArrayNotHasKey($nextPier, $this->engine->legalMoves($state, self::ANA));
 
         $this->expectException(InvalidMove::class);
-        $this->expectExceptionMessage('Only the Shadow can slip away by boat.');
+        $this->expectExceptionMessage('Only Jack can slip away by boat.');
         $this->move($state, self::ANA, $nextPier, 'taxi');
     }
 

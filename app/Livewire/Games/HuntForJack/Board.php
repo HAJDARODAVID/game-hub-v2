@@ -15,7 +15,7 @@ use Livewire\Component;
 
 /**
  * A player's view of a Hunt for Jack match. Everything shown comes from
- * HuntForJackEngine::view(), so detectives never receive the Shadow's hidden position.
+ * HuntForJackEngine::view(), so detectives never receive Jack's hidden position.
  */
 class Board extends Component
 {
@@ -50,7 +50,7 @@ class Board extends Component
         return User::whereIn('id', $this->match->state['players'])->pluck('username', 'id')->all();
     }
 
-    /** Move my pawn to a station with a ticket; the Shadow may make it the first half of a double move. */
+    /** Move my pawn to a station with a ticket; Jack may make it the first half of a double move. */
     public function travel(int $station, string $ticket, bool $double = false): void
     {
         $this->resetErrorBag();

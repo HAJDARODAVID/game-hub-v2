@@ -1,7 +1,7 @@
 @use('App\Games\HuntForJack\HuntForJackEngine')
 {{--
-    The Shadow's travel log: one cell per round with the ticket used. Stations show only in
-    reveal rounds (or to the Shadow / after the match: HuntForJackEngine::view() decides).
+    Jack's travel log: one cell per round with the ticket used. Stations show only in
+    reveal rounds (or to Jack / after the match: HuntForJackEngine::view() decides).
     Expects $view.
 
     Attribute texts are built up front in PHP: an apostrophe inside a tag confuses Livewire's
@@ -9,7 +9,7 @@
 --}}
 @php
     $byRound = collect($view['log'])->keyBy('round');
-    $label = __("The Shadow's moves");
+    $label = __("Jack's moves");
 @endphp
 <ol class="hfj-log" aria-label="{{ $label }}">
     @foreach (range(1, $view['rounds']) as $round)
@@ -17,7 +17,7 @@
             $entry = $byRound[$round] ?? null;
             $reveal = HuntForJackEngine::isRevealRound($round);
             $title = __('Round :n', ['n' => $round])
-                . ($reveal ? ' · ' . __('the Shadow surfaces') : '')
+                . ($reveal ? ' · ' . __('Jack surfaces') : '')
                 . ($entry ? ' · ' . ($entry['ticket'] ? HuntForJackEngine::ticketLabel($entry['ticket']) : __("couldn't move")) : '');
         @endphp
         <li class="hfj-log__cell
