@@ -13,11 +13,12 @@ use App\Actions\Tv\PairTvScreen;
 use App\Enums\MatchStatus;
 use App\Enums\RoomStatus;
 use App\Games\PlayerStats;
-use App\Games\ShadowChase\CityMap;
-use App\Games\ShadowChase\ShadowChaseEngine;
-use App\Livewire\Games\ShadowChase\Board;
+use App\Games\HuntForJack\CityMap;
+use App\Games\HuntForJack\HuntForJackEngine;
+use App\Http\Controllers\HuntForJackMapController;
+use App\Livewire\Games\HuntForJack\Board;
 use App\Livewire\Rooms\Show;
-use App\Livewire\Tv\Games\ShadowChase\Board as TvBoard;
+use App\Livewire\Tv\Games\HuntForJack\Board as TvBoard;
 use App\Models\Game;
 use App\Models\GameMatch;
 use App\Models\Room;
@@ -27,7 +28,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ShadowChaseTest extends TestCase
+class HuntForJackTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -40,7 +41,7 @@ class ShadowChaseTest extends TestCase
     {
         parent::setUp();
 
-        $this->game = Game::factory()->create(['slug' => 'shadow-chase', 'title' => 'Shadow Chase', 'min_players' => 2, 'max_players' => 6]);
+        $this->game = Game::factory()->create(['slug' => 'hunt-for-jack', 'title' => 'Hunt for Jack', 'min_players' => 2, 'max_players' => 6]);
         $this->host = User::factory()->create(['username' => 'host']);
         $this->ana = User::factory()->create(['username' => 'ana']);
         $this->bo = User::factory()->create(['username' => 'bo']);
@@ -74,7 +75,7 @@ class ShadowChaseTest extends TestCase
             && ! in_array($s, array_column(CityMap::routesFrom($shadow), 0), true)
             && ! in_array($s, array_column(CityMap::routesFrom($hideout), 0), true));
 
-        $state = app(ShadowChaseEngine::class)->initialState($match->state['players'], ['stations' => [$shadow, $ana, $bo]]);
+        $state = app(HuntForJackEngine::class)->initialState($match->state['players'], ['stations' => [$shadow, $ana, $bo]]);
         $match->update(['state' => $state]);
 
         return [$match->fresh(), $hideout, $ana];
@@ -182,7 +183,7 @@ class ShadowChaseTest extends TestCase
 
         Livewire::actingAs($this->host)->test(Board::class, ['match' => $match])
             ->assertSee('Your turn — move the Shadow')
-            ->assertSeeHtml('sc-target')
+            ->assertSeeHtml('hfj-target')
             ->call('travel', $hideout, 'taxi')
             ->assertHasNoErrors();
 
@@ -206,7 +207,7 @@ class ShadowChaseTest extends TestCase
 
         $board = Livewire::actingAs($this->ana)->test(Board::class, ['match' => $match])
             ->assertSee('Your turn — move your detective')
-            ->assertDontSeeHtml('sc-pawn--shadow')
+            ->assertDontSeeHtml('hfj-pawn--shadow')
             ->assertDontSee('The Shadow: host');
 
         // The snapshot sent to the browser only identifies the match; it never carries its state
@@ -214,7 +215,7 @@ class ShadowChaseTest extends TestCase
         $this->assertStringNotContainsString('"station"', json_encode($board->snapshot));
 
         Livewire::actingAs($this->host)->test(Board::class, ['match' => $match])
-            ->assertSeeHtml('sc-pawn--shadow')
+            ->assertSeeHtml('hfj-pawn--shadow')
             ->assertSee('You are the Shadow');
 
         $screen = TvScreen::create();
@@ -224,7 +225,7 @@ class ShadowChaseTest extends TestCase
         Livewire::withCookie(TvScreen::COOKIE, $screen->fresh()->token)
             ->test(TvBoard::class, ['match' => $match, 'screen' => $screen->fresh()])
             ->assertSee('Detectives: ana, bo')
-            ->assertDontSeeHtml('sc-pawn--shadow');
+            ->assertDontSeeHtml('hfj-pawn--shadow');
     }
 
     public function test_everyone_sees_the_shadow_when_it_surfaces(): void
@@ -242,8 +243,52 @@ class ShadowChaseTest extends TestCase
         $match->update(['state' => $state]);
 
         Livewire::actingAs($this->bo)->test(Board::class, ['match' => $match->fresh()])
-            ->assertSeeHtml('sc-pawn--surfaced')
+            ->assertSeeHtml('hfj-pawn--surfaced')
             ->assertSee("The Shadow surfaced on station {$station}!");
+    }
+
+    // ---- The rename from Shadow Chase ---------------------------------------------------
+
+    public function test_the_shadow_chase_catalogue_row_becomes_hunt_for_jack_with_its_rooms(): void
+    {
+        $this->game->update(['slug' => 'shadow-chase', 'title' => 'Shadow Chase']);
+        $room = $this->room();
+
+        (include database_path('migrations/2026_12_08_100000_rename_shadow_chase_to_hunt_for_jack.php'))->up();
+
+        $game = $this->game->fresh();
+        $this->assertSame(['hunt-for-jack', 'Hunt for Jack', 'img/games/covers/hunt-for-jack.svg'], [$game->slug, $game->title, $game->cover]);
+        $this->assertSame($game->id, $room->fresh()->game_id);
+        $this->assertSame(1, Game::where('slug', 'like', '%chase%')->orWhere('slug', 'hunt-for-jack')->count());
+    }
+
+    // ---- The board image ----------------------------------------------------------------
+
+    public function test_the_board_image_is_public_and_cached_under_a_versioned_url(): void
+    {
+        $version = HuntForJackMapController::version();
+
+        $response = $this->get(route('hunt-for-jack.map', ['v' => $version]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/svg+xml; charset=UTF-8');
+
+        $this->assertStringContainsString('immutable', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('LONDON', $response->getContent());
+        $this->assertStringContainsString('>182</text>', $response->getContent());
+        $this->assertStringNotContainsString('>183</text>', $response->getContent());
+
+        // An old version is still served, but only cached briefly
+        $stale = $this->get(route('hunt-for-jack.map', ['v' => 'old']))->assertOk();
+        $this->assertStringNotContainsString('immutable', $stale->headers->get('Cache-Control'));
+    }
+
+    public function test_the_board_draws_the_image_under_the_pawns(): void
+    {
+        [$match] = $this->startWithPositions($this->room());
+
+        Livewire::actingAs($this->ana)->test(Board::class, ['match' => $match])
+            ->assertSeeHtml('hfj-map__base')
+            ->assertSeeHtml(route('hunt-for-jack.map', ['v' => HuntForJackMapController::version()]));
     }
 
     public function test_the_end_of_the_match_is_announced(): void

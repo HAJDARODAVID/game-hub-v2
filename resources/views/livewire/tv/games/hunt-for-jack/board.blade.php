@@ -2,7 +2,7 @@
     $names = $this->names;
     $shadowName = $names[$view['shadow']['player']] ?? '?';
 @endphp
-<div class="tv-game tv-sc" @if ($match->isPlaying()) wire:poll.30s @endif>
+<div class="tv-game tv-hfj" @if ($match->isPlaying()) wire:poll.30s @endif>
     <div class="tv-status @if (! $match->isPlaying()) tv-status--over @endif">
         @if ($match->isPlaying())
             @if ($view['phase'] === 'shadow')
@@ -24,28 +24,28 @@
         @endif
     </div>
 
-    <div class="tv-sc__layout">
-        <div class="tv-sc__map">
-            @include('games.shadow-chase.map', ['view' => $view, 'names' => $names])
+    <div class="tv-hfj__layout">
+        <div class="tv-hfj__map">
+            @include('games.hunt-for-jack.map', ['view' => $view, 'names' => $names])
         </div>
 
-        <aside class="tv-sc__side">
-            <div class="tv-sc__round">
+        <aside class="tv-hfj__side">
+            <div class="tv-hfj__round">
                 {{ __('Round') }} <strong>{{ $view['round'] }}</strong>/{{ $view['rounds'] }}
                 @if ($match->isPlaying() && $view['shadow']['surfaced'])
-                    <div class="tv-sc__surfaced"><i class="bi bi-eye-fill"></i> {{ __('Surfaced on station :n!', ['n' => $view['shadow']['station']]) }}</div>
+                    <div class="tv-hfj__surfaced"><i class="bi bi-eye-fill"></i> {{ __('Surfaced on station :n!', ['n' => $view['shadow']['station']]) }}</div>
                 @elseif ($match->isPlaying() && $view['nextReveal'])
-                    <div class="tv-sc__next">{{ __('The Shadow surfaces in round :n', ['n' => $view['nextReveal']]) }}</div>
+                    <div class="tv-hfj__next">{{ __('The Shadow surfaces in round :n', ['n' => $view['nextReveal']]) }}</div>
                 @endif
             </div>
 
-            <div class="sc-panel">
-                <div class="sc-panel__title">{{ __("The Shadow's moves") }}</div>
-                @include('games.shadow-chase.log', ['view' => $view])
+            <div class="hfj-panel">
+                <div class="hfj-panel__title">{{ __("The Shadow's moves") }}</div>
+                @include('games.hunt-for-jack.log', ['view' => $view])
             </div>
 
-            <div class="sc-panel">
-                @include('games.shadow-chase.players', ['view' => $view, 'names' => $names])
+            <div class="hfj-panel">
+                @include('games.hunt-for-jack.players', ['view' => $view, 'names' => $names])
             </div>
         </aside>
     </div>

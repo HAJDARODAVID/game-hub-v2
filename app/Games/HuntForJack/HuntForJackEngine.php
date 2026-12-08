@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Games\ShadowChase;
+namespace App\Games\HuntForJack;
 
 use App\Games\Contracts\DecidesForfeits;
 use App\Games\Contracts\GameEngine;
@@ -11,17 +11,19 @@ use InvalidArgumentException;
 use Random\Randomizer;
 
 /**
- * Hidden-movement chase across the city (see CityMap). One player is the Shadow and moves in
- * secret; everyone else is a detective trying to land on the Shadow's station.
+ * Hidden-movement chase across London, 1888 (see CityMap). One player is the Shadow and moves
+ * in secret; everyone else is a detective trying to land on the Shadow's station.
  *
  * Rules:
  *  - The match lasts 24 rounds. Each round the Shadow moves first, then every detective moves
  *    once, in any order. If no detective has caught the Shadow after round 24, the Shadow wins.
- *  - Moving along a route costs a ticket of that transport: taxi, bus or metro.
+ *  - Moving along a route costs a ticket of that transport: taxi (cab), bus (omnibus) or
+ *    metro (Underground).
  *    Detectives start with 15 taxi, 10 bus and 5 metro tickets; every ticket a detective uses
  *    is handed to the Shadow.
  *  - The Shadow starts with 15 taxi, 10 bus, 5 metro, 3 hidden and 2 double tickets.
- *    A hidden ticket replaces any transport, and the log only shows "hidden".
+ *    A hidden ticket replaces any transport, and the log only shows "hidden". The Thames
+ *    steamers (boat routes) can only be taken with a hidden ticket, so only by the Shadow.
  *    A double ticket lets the Shadow move twice in a row; each move takes one round.
  *  - Everyone sees which ticket the Shadow used each round. The Shadow surfaces (shows their
  *    station) after moving in rounds 3, 8, 13, 18 and 24.
@@ -45,7 +47,7 @@ use Random\Randomizer;
  *
  * The state holds the Shadow's position: never render it directly, go through view().
  */
-class ShadowChaseEngine implements DecidesForfeits, GameEngine, HasTvDisplay
+class HuntForJackEngine implements DecidesForfeits, GameEngine, HasTvDisplay
 {
     public const ROUNDS = 24;
 
@@ -63,7 +65,7 @@ class ShadowChaseEngine implements DecidesForfeits, GameEngine, HasTvDisplay
     public const SHADOW_COLOR = '#f7971e';
 
     /** One per detective, in seat order. */
-    public const DETECTIVE_COLORS = ['#4e8cff', '#8bd346', '#b388ff', '#ff6b6b', '#e9ecef'];
+    public const DETECTIVE_COLORS = ['#2f6fdc', '#3f9b2f', '#7d4fd1', '#d0342c', '#0f8b8d'];
 
     private Randomizer $random;
 
@@ -81,7 +83,7 @@ class ShadowChaseEngine implements DecidesForfeits, GameEngine, HasTvDisplay
         $playerIds = array_values(array_map('intval', $playerIds));
 
         if (count($playerIds) < 2 || count($playerIds) > self::MAX_DETECTIVES + 1) {
-            throw new InvalidArgumentException('Shadow Chase needs 2 to ' . (self::MAX_DETECTIVES + 1) . ' players.');
+            throw new InvalidArgumentException('Hunt for Jack needs 2 to ' . (self::MAX_DETECTIVES + 1) . ' players.');
         }
 
         $stations = array_values($settings['stations'] ?? $this->startStations(count($playerIds)));
@@ -272,9 +274,9 @@ class ShadowChaseEngine implements DecidesForfeits, GameEngine, HasTvDisplay
     public static function ticketLabel(string $ticket): string
     {
         return match ($ticket) {
-            'taxi' => __('Taxi'),
-            'bus' => __('Bus'),
-            'metro' => __('Metro'),
+            'taxi' => __('Cab'),
+            'bus' => __('Omnibus'),
+            'metro' => __('Underground'),
             'hidden' => __('Hidden'),
             'double' => __('Double move'),
             default => $ticket,
@@ -296,12 +298,12 @@ class ShadowChaseEngine implements DecidesForfeits, GameEngine, HasTvDisplay
 
     public function boardComponent(): string
     {
-        return 'games.shadow-chase.board';
+        return 'games.hunt-for-jack.board';
     }
 
     public function tvComponent(): string
     {
-        return 'tv.games.shadow-chase.board';
+        return 'tv.games.hunt-for-jack.board';
     }
 
     // ---- Turn flow ------------------------------------------------------------------
@@ -422,7 +424,8 @@ class ShadowChaseEngine implements DecidesForfeits, GameEngine, HasTvDisplay
             if (in_array($to, $blocked, true)) {
                 continue;
             }
-            if (($tickets[$transport] ?? 0) > 0) {
+            // Boats (Thames steamers) only take hidden tickets
+            if ($transport !== 'boat' && ($tickets[$transport] ?? 0) > 0) {
                 $moves[$to][$transport] = true;
             }
             if ($mayHide && ($tickets['hidden'] ?? 0) > 0) {
@@ -447,6 +450,12 @@ class ShadowChaseEngine implements DecidesForfeits, GameEngine, HasTvDisplay
         }
         if (in_array($station, array_column($state['detectives'], 'station'), true)) {
             return __('A detective is already standing on station :n.', ['n' => $station]);
+        }
+        $transports = array_column(array_filter(CityMap::routesFrom($from), fn ($r) => $r[0] === $station), 1);
+        if ($transports === ['boat']) {
+            return $state['phase'] === 'shadow'
+                ? __('The river boat needs a hidden ticket.')
+                : __('Only the Shadow can slip away by boat.');
         }
 
         return $options === null

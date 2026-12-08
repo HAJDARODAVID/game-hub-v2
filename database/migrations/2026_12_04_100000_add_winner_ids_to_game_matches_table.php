@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Everyone who won the match. Team games (e.g. all detectives in Shadow Chase) have several
+     * Everyone who won the match. Team games (e.g. all detectives in Hunt for Jack) have several
      * winners; winner_id stays the single winner of one-on-one games (null for a team win).
      */
     public function up(): void

@@ -1,35 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" role="img" aria-label="Shadow Chase">
-  <rect width="320" height="140" fill="#15181b"/>
-  <!-- river -->
-  <path d="M-10 92 C 60 78, 110 108, 170 94 S 280 80, 330 96" fill="none" stroke="#1b4767" stroke-width="14"/>
-  <!-- bus -->
-  <g stroke="#22b3a6" stroke-width="6" stroke-opacity=".5" stroke-linecap="round">
-    <line x1="40" y1="30" x2="110" y2="60"/><line x1="110" y1="60" x2="150" y2="118"/><line x1="200" y1="28" x2="250" y2="64"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" role="img" aria-label="Hunt for Jack" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <pattern id="c-built" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#b39869" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="c-vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="55%" stop-color="#5a3d1c" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#5a3d1c" stop-opacity=".55"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="140" fill="#efe3c4"/>
+  <rect width="320" height="140" fill="url(#c-built)" opacity=".55"/>
+  <!-- the Thames -->
+  <path d="M-10 118 C 50 96, 95 92, 150 98 S 260 112, 330 86" fill="none" stroke="#4f6e73" stroke-width="20"/>
+  <path d="M-10 118 C 50 96, 95 92, 150 98 S 260 112, 330 86" fill="none" stroke="#a9c1c2" stroke-width="17"/>
+  <!-- streets -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M30 30 L95 22 L150 44 L205 30 L270 52 M95 22 L110 68 L150 44 M205 30 L215 72 L270 52 M110 68 L60 66 L30 30 M215 72 L150 44" stroke="#6d5638" stroke-width="7"/>
+    <path d="M30 30 L95 22 L150 44 L205 30 L270 52 M95 22 L110 68 L150 44 M205 30 L215 72 L270 52 M110 68 L60 66 L30 30 M215 72 L150 44" stroke="#f5edd8" stroke-width="5"/>
+    <path d="M30 30 L95 22 L150 44 L205 30 L270 52" stroke="#3f7d4e" stroke-width="2.5"/>
+    <path d="M60 66 Q 140 0 215 72" stroke="#a8323a" stroke-width="2.2" stroke-dasharray="6 4"/>
   </g>
-  <!-- taxi -->
-  <g stroke="#e8b63e" stroke-width="2" stroke-opacity=".8">
-    <line x1="40" y1="30" x2="100" y2="22"/><line x1="100" y1="22" x2="160" y2="40"/><line x1="160" y1="40" x2="200" y2="28"/>
-    <line x1="110" y1="60" x2="160" y2="40"/><line x1="160" y1="40" x2="250" y2="64"/><line x1="250" y1="64" x2="290" y2="30"/>
-    <line x1="40" y1="30" x2="60" y2="118"/><line x1="60" y1="118" x2="150" y2="118"/><line x1="150" y1="118" x2="230" y2="116"/>
-    <line x1="230" y1="116" x2="250" y2="64"/><line x1="230" y1="116" x2="290" y2="112"/><line x1="110" y1="60" x2="60" y2="118"/>
+  <!-- St Paul's -->
+  <g transform="translate(150 44) scale(.9)" fill="#e4d4ad" stroke="#3b2a1a" stroke-width="1.1">
+    <rect x="-12" y="-14" width="24" height="10"/>
+    <path d="M-14 -14 A14 14 0 0 1 14 -14 Z"/>
+    <rect x="-2.5" y="-35" width="5" height="7"/>
+    <path d="M0 -35v-6M-2.5 -38.5h5" fill="none"/>
   </g>
-  <!-- metro -->
-  <path d="M40 30 Q 150 -10 250 64" fill="none" stroke="#e0457b" stroke-width="2.5" stroke-dasharray="7 5"/>
-  <path d="M60 118 Q 160 150 290 112" fill="none" stroke="#e0457b" stroke-width="2.5" stroke-dasharray="7 5"/>
   <!-- stations -->
-  <g fill="#262b31" stroke="#e8b63e" stroke-width="2">
-    <circle cx="40" cy="30" r="7"/><circle cx="100" cy="22" r="6"/><circle cx="160" cy="40" r="6"/><circle cx="200" cy="28" r="7"/>
-    <circle cx="110" cy="60" r="7"/><circle cx="250" cy="64" r="7"/><circle cx="290" cy="30" r="6"/><circle cx="60" cy="118" r="7"/>
-    <circle cx="150" cy="118" r="7"/><circle cx="230" cy="116" r="6"/><circle cx="290" cy="112" r="7"/>
+  <g fill="#fbf6e9" stroke="#3b2a1a" stroke-width="1.4">
+    <circle cx="30" cy="30" r="6"/><circle cx="95" cy="22" r="6"/><circle cx="205" cy="30" r="6"/><circle cx="270" cy="52" r="6"/>
+    <circle cx="110" cy="68" r="6"/><circle cx="60" cy="66" r="6"/><circle cx="215" cy="72" r="6"/>
   </g>
-  <!-- detectives -->
-  <g stroke="#fff" stroke-width="2">
-    <path d="M110 53 L104 40 A9 9 0 1 1 116 40 Z" fill="#4e8cff"/>
-    <path d="M230 109 L224 96 A9 9 0 1 1 236 96 Z" fill="#8bd346"/>
+  <circle cx="60" cy="66" r="9" fill="none" stroke="#a8323a" stroke-width="2"/>
+  <circle cx="215" cy="72" r="9" fill="none" stroke="#a8323a" stroke-width="2"/>
+  <!-- detectives and the Shadow's last sighting -->
+  <g stroke="#fff" stroke-width="1.6">
+    <path d="M95 16 L89 3 A8.5 8.5 0 1 1 101 3 Z" fill="#2f6fdc"/>
+    <path d="M270 46 L264 33 A8.5 8.5 0 1 1 276 33 Z" fill="#3f9b2f"/>
   </g>
-  <!-- the Shadow: dashed "maybe here" rings -->
-  <g fill="none" stroke="#f7971e" stroke-width="2" stroke-dasharray="4 3">
-    <circle cx="160" cy="40" r="13"/><circle cx="250" cy="64" r="13"/><circle cx="200" cy="28" r="13"/>
-  </g>
-  <text x="250" y="69" fill="#f7971e" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">?</text>
+  <circle cx="215" cy="72" r="14" fill="none" stroke="#f7971e" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="215" y="76.5" fill="#f7971e" font-size="12" font-weight="700" text-anchor="middle">?</text>
+  <!-- title -->
+  <rect x="10" y="102" width="118" height="30" fill="#f3e9cf" stroke="#3b2a1a" stroke-width="1.4"/>
+  <text x="69" y="118" text-anchor="middle" font-size="15" letter-spacing="3" fill="#3b2a1a">LONDON</text>
+  <text x="69" y="128" text-anchor="middle" font-size="7" letter-spacing="2" fill="#3b2a1a">MDCCCLXXXVIII</text>
+  <rect width="320" height="140" fill="url(#c-vignette)"/>
 </svg>

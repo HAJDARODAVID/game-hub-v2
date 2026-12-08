@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Livewire\Tv\Games\ShadowChase;
+namespace App\Livewire\Tv\Games\HuntForJack;
 
-use App\Games\ShadowChase\ShadowChaseEngine;
+use App\Games\HuntForJack\HuntForJackEngine;
 use App\Livewire\Tv\Board as TvBoard;
 use Illuminate\Contracts\View\View;
 
@@ -12,11 +12,11 @@ use Illuminate\Contracts\View\View;
  */
 class Board extends TvBoard
 {
-    public function render(ShadowChaseEngine $engine): View
+    public function render(HuntForJackEngine $engine): View
     {
         $view = $engine->view($this->match->state, null);
 
-        return view('livewire.tv.games.shadow-chase.board', [
+        return view('livewire.tv.games.hunt-for-jack.board', [
             'view' => $view,
             'waitingFor' => collect($view['detectives'])->where('moved', false)->map(fn ($d) => $this->names[$d['player']] ?? '?')->values()->all(),
         ]);

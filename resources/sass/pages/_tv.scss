@@ -231,8 +231,8 @@
     }
 }
 
-// Shadow Chase on the TV (livewire/tv/games/shadow-chase/board): map left, log and players right
-.tv-sc {
+// Hunt for Jack on the TV (livewire/tv/games/hunt-for-jack/board): map left, log and players right
+.tv-hfj {
     justify-content: flex-start;
     gap: 1.5vh;
 
@@ -255,11 +255,9 @@
         justify-content: center;
         min-width: 0;
 
-        .sc-map__svg {
-            width: auto;
-            height: auto;
-            max-width: 100%;
-            max-height: 78vh;
+        // As large as fits: 80% of the screen height, or the column width if that is narrower
+        .hfj-map__stage {
+            width: min(100%, calc(80vh * 1600 / 1100));
         }
     }
 
@@ -271,30 +269,30 @@
         flex-shrink: 0;
         font-size: 1.8vh;
 
-        .sc-panel__title {
+        .hfj-panel__title {
             font-size: 1.5vh;
         }
 
-        .sc-log__cell {
+        .hfj-log__cell {
             min-height: 5.2vh;
             font-size: 2.2vh;
         }
 
-        .sc-log__round,
-        .sc-log__double {
+        .hfj-log__round,
+        .hfj-log__double {
             font-size: 1.2vh;
         }
 
-        .sc-log__station {
+        .hfj-log__station {
             font-size: 1.7vh;
         }
 
-        .sc-player__icon {
+        .hfj-player__icon {
             width: 3.6vh;
             height: 3.6vh;
         }
 
-        .sc-ticket--small {
+        .hfj-ticket--small {
             font-size: 1.3vh;
         }
     }

@@ -1,5 +1,5 @@
-@use('App\Games\ShadowChase\CityMap')
-@use('App\Games\ShadowChase\ShadowChaseEngine')
+@use('App\Games\HuntForJack\CityMap')
+@use('App\Games\HuntForJack\HuntForJackEngine')
 @php
     $names = $this->names;
     $me = auth()->id();
@@ -12,7 +12,7 @@
     x-data="{
         sel: null,
         double: false,
-        fit: false,
+        zoom: window.innerWidth < 768,
         pick(station) {
             this.sel = this.sel === station ? null : station;
             if (this.sel !== null) this.$nextTick(() => this.$refs.moves?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
@@ -72,16 +72,16 @@
     <div class="card-body">
         {{-- Who am I --}}
         @if ($view['role'] === 'shadow')
-            <div class="sc-role sc-role--shadow mb-3">
-                <span class="sc-player__icon sc-player__icon--shadow"><i class="bi bi-incognito" aria-hidden="true"></i></span>
+            <div class="hfj-role hfj-role--shadow mb-3">
+                <span class="hfj-player__icon hfj-player__icon--shadow"><i class="bi bi-incognito" aria-hidden="true"></i></span>
                 <div>
                     <strong>{{ __('You are the Shadow') }}</strong>
-                    <div class="small text-white-50">{{ __('Stay hidden for :n rounds. Everyone sees which ticket you use, and you surface in rounds :reveals.', ['n' => $view['rounds'], 'reveals' => implode(', ', ShadowChaseEngine::REVEAL_ROUNDS)]) }}</div>
+                    <div class="small text-white-50">{{ __('Stay hidden for :n rounds. Everyone sees which ticket you use, and you surface in rounds :reveals.', ['n' => $view['rounds'], 'reveals' => implode(', ', HuntForJackEngine::REVEAL_ROUNDS)]) }}</div>
                 </div>
             </div>
         @elseif ($view['role'] === 'detective')
-            <div class="sc-role mb-3" style="border-left-color: {{ $myDetective['color'] }}">
-                <span class="sc-player__icon" style="background-color: {{ $myDetective['color'] }}">{{ $myDetective['number'] }}</span>
+            <div class="hfj-role mb-3" style="border-left-color: {{ $myDetective['color'] }}">
+                <span class="hfj-player__icon" style="background-color: {{ $myDetective['color'] }}">{{ $myDetective['number'] }}</span>
                 <div>
                     <strong>{{ __('You are a detective') }}</strong>
                     <div class="small text-white-50">{{ __('Land on the station where :name is hiding. Every ticket you use goes to the Shadow.', ['name' => $shadowName]) }}</div>
@@ -90,22 +90,22 @@
         @endif
 
         {{-- Round tracker --}}
-        <div class="sc-round mb-3">
+        <div class="hfj-round mb-3">
             <span>{{ __('Round') }} <strong>{{ $view['round'] }}</strong>/{{ $view['rounds'] }}</span>
             @if ($playing && $view['shadow']['surfaced'])
-                <span class="sc-round__surfaced"><i class="bi bi-eye-fill me-1"></i>{{ __('The Shadow surfaced on station :n!', ['n' => collect($view['log'])->last()['station']]) }}</span>
+                <span class="hfj-round__surfaced"><i class="bi bi-eye-fill me-1"></i>{{ __('The Shadow surfaced on station :n!', ['n' => collect($view['log'])->last()['station']]) }}</span>
             @elseif ($playing && $view['nextReveal'])
                 <span class="text-white-50">· {{ __('the Shadow surfaces in round :n', ['n' => $view['nextReveal']]) }}</span>
             @endif
         </div>
 
         {{-- Phone: moves, map, the rest. Desktop: map on the left, moves and the rest on the right --}}
-        <div class="sc-layout">
+        <div class="hfj-layout">
             {{-- Map --}}
-            <div class="sc-layout__map">
-                <div class="sc-map" :class="{ 'sc-map--fit': fit }" x-ref="map" x-init="$nextTick(() => center())"
+            <div class="hfj-layout__map">
+                <div class="hfj-map" :class="{ 'hfj-map--zoom': zoom }" x-ref="map" x-init="$nextTick(() => center())"
                     data-focus="{{ json_encode($myStation ? CityMap::STATIONS[$myStation] : null) }}">
-                    @include('games.shadow-chase.map', [
+                    @include('games.hunt-for-jack.map', [
                         'view' => $view,
                         'names' => $names,
                         'targets' => $view['moves'],
@@ -113,24 +113,25 @@
                     ])
                 </div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-                    <div class="sc-legend">
-                        <span class="sc-legend__item sc-legend__item--taxi">{{ __('Taxi') }}</span>
-                        <span class="sc-legend__item sc-legend__item--bus">{{ __('Bus') }}</span>
-                        <span class="sc-legend__item sc-legend__item--metro">{{ __('Metro') }}</span>
+                    <div class="hfj-legend">
+                        <span class="hfj-legend__item hfj-legend__item--taxi">{{ __('Cab') }}</span>
+                        <span class="hfj-legend__item hfj-legend__item--bus">{{ __('Omnibus') }}</span>
+                        <span class="hfj-legend__item hfj-legend__item--metro">{{ __('Underground') }}</span>
+                        <span class="hfj-legend__item hfj-legend__item--boat">{{ __('River boat (hidden ticket)') }}</span>
                     </div>
-                    <button type="button" class="btn btn-sm btn-dark d-md-none" @click="fit = ! fit; if (! fit) $nextTick(() => center())">
-                        <i class="bi" :class="fit ? 'bi-zoom-in' : 'bi-arrows-angle-contract'"></i>
-                        <span x-text="fit ? @js(__('Zoom in')) : @js(__('Whole map'))"></span>
+                    <button type="button" class="btn btn-sm btn-dark" @click="zoom = ! zoom; if (zoom) $nextTick(() => center())">
+                        <i class="bi" :class="zoom ? 'bi-arrows-angle-contract' : 'bi-zoom-in'"></i>
+                        <span x-text="zoom ? @js(__('Whole map')) : @js(__('Zoom in'))"></span>
                     </button>
                 </div>
             </div>
 
             {{-- Possible moves (my turn only) --}}
             @if ($view['myTurn'] || $errors->has('move'))
-            <div class="sc-layout__turn">
+            <div class="hfj-layout__turn">
                 @if ($view['myTurn'])
-                    <div class="sc-panel sc-panel--turn" x-ref="moves">
-                        <div class="sc-panel__title">{{ __('Where to? You are on station :n', ['n' => $myStation]) }}</div>
+                    <div class="hfj-panel hfj-panel--turn" x-ref="moves">
+                        <div class="hfj-panel__title">{{ __('Where to? You are on station :n', ['n' => $myStation]) }}</div>
 
                         @if ($canDouble)
                             <button type="button" class="btn btn-sm w-100 mb-2" :class="double ? 'btn-gh-orange' : 'btn-outline-light rounded-0'"
@@ -145,18 +146,18 @@
                             <a href="#" class="link-light" @click.prevent="sel = null">{{ __('show all') }}</a>
                         </div>
 
-                        <ul class="sc-moves">
+                        <ul class="hfj-moves">
                             @foreach ($view['moves'] as $station => $tickets)
-                                <li class="sc-move" wire:key="sc-move-{{ $station }}"
-                                    x-show="sel === null || sel === {{ $station }}" :class="{ 'sc-move--selected': sel === {{ $station }} }">
-                                    <span class="sc-move__station">{{ $station }}</span>
+                                <li class="hfj-move" wire:key="hfj-move-{{ $station }}"
+                                    x-show="sel === null || sel === {{ $station }}" :class="{ 'hfj-move--selected': sel === {{ $station }} }">
+                                    <span class="hfj-move__station">{{ $station }}</span>
                                     <span class="d-flex flex-wrap gap-1">
                                         @foreach ($tickets as $ticket)
-                                            <button type="button" class="sc-ticket-btn sc-ticket-btn--{{ $ticket }}"
+                                            <button type="button" class="hfj-ticket-btn hfj-ticket-btn--{{ $ticket }}"
                                                 @click="go({{ $station }}, '{{ $ticket }}')" wire:loading.attr="disabled" wire:target="travel"
-                                                aria-label="{{ __('Go to station :n by :ticket', ['n' => $station, 'ticket' => ShadowChaseEngine::ticketLabel($ticket)]) }}">
-                                                <i class="bi {{ ShadowChaseEngine::ticketIcon($ticket) }}" aria-hidden="true"></i>
-                                                {{ ShadowChaseEngine::ticketLabel($ticket) }}
+                                                aria-label="{{ __('Go to station :n by :ticket', ['n' => $station, 'ticket' => HuntForJackEngine::ticketLabel($ticket)]) }}">
+                                                <i class="bi {{ HuntForJackEngine::ticketIcon($ticket) }}" aria-hidden="true"></i>
+                                                {{ HuntForJackEngine::ticketLabel($ticket) }}
                                             </button>
                                         @endforeach
                                     </span>
@@ -173,26 +174,26 @@
             @endif
 
             {{-- Tickets, the Shadow's log, players --}}
-            <div class="sc-layout__side">
+            <div class="hfj-layout__side">
                 @if ($view['role'])
-                    <div class="sc-panel">
-                        <div class="sc-panel__title">{{ __('Your tickets') }}</div>
+                    <div class="hfj-panel">
+                        <div class="hfj-panel__title">{{ __('Your tickets') }}</div>
                         <div class="d-flex flex-wrap gap-2">
                             @foreach ($myTickets as $ticket => $count)
-                                @include('games.shadow-chase.ticket', ['ticket' => $ticket, 'count' => $count])
+                                @include('games.hunt-for-jack.ticket', ['ticket' => $ticket, 'count' => $count])
                             @endforeach
                         </div>
                     </div>
                 @endif
 
-                <div class="sc-panel">
-                    <div class="sc-panel__title">{{ __("The Shadow's moves") }}</div>
-                    @include('games.shadow-chase.log', ['view' => $view])
+                <div class="hfj-panel">
+                    <div class="hfj-panel__title">{{ __("The Shadow's moves") }}</div>
+                    @include('games.hunt-for-jack.log', ['view' => $view])
                 </div>
 
-                <div class="sc-panel">
-                    <div class="sc-panel__title">{{ __('Players') }}</div>
-                    @include('games.shadow-chase.players', ['view' => $view, 'names' => $names])
+                <div class="hfj-panel">
+                    <div class="hfj-panel__title">{{ __('Players') }}</div>
+                    @include('games.hunt-for-jack.players', ['view' => $view, 'names' => $names])
                 </div>
             </div>
         </div>

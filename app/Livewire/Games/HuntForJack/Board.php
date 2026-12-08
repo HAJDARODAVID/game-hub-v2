@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Livewire\Games\ShadowChase;
+namespace App\Livewire\Games\HuntForJack;
 
 use App\Actions\Matches\MakeMove;
-use App\Games\ShadowChase\ShadowChaseEngine;
+use App\Games\HuntForJack\HuntForJackEngine;
 use App\Models\GameMatch;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -14,8 +14,8 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * A player's view of a Shadow Chase match. Everything shown comes from
- * ShadowChaseEngine::view(), so detectives never receive the Shadow's hidden position.
+ * A player's view of a Hunt for Jack match. Everything shown comes from
+ * HuntForJackEngine::view(), so detectives never receive the Shadow's hidden position.
  */
 class Board extends Component
 {
@@ -79,12 +79,12 @@ class Board extends Component
         }
     }
 
-    public function render(ShadowChaseEngine $engine): View
+    public function render(HuntForJackEngine $engine): View
     {
         $view = $engine->view($this->match->state, Auth::id());
         $me = collect($view['detectives'])->firstWhere('player', Auth::id());
 
-        return view('livewire.games.shadow-chase.board', [
+        return view('livewire.games.hunt-for-jack.board', [
             'view' => $view,
             'myDetective' => $me,
             'myStation' => $view['role'] === 'shadow' ? $view['shadow']['station'] : ($me['station'] ?? null),

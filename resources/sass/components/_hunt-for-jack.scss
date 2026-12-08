@@ -1,24 +1,26 @@
-// Shadow Chase (livewire/games/shadow-chase/board, livewire/tv/games/shadow-chase/board, games/shadow-chase/*)
-$sc-taxi: #e8b63e;
-$sc-bus: #22b3a6;
-$sc-metro: #e0457b;
-$sc-hidden: #9aa3ad;
-$sc-double: $gh-orange;
-$sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden, double: $sc-double);
+// Hunt for Jack (livewire/games/hunt-for-jack/board, livewire/tv/games/hunt-for-jack/board, games/hunt-for-jack/*)
+// Inks of the 1888 board: cab gold, omnibus green, Underground crimson, steamer navy
+$hfj-taxi: #d6a043;
+$hfj-bus: #4f9a62;
+$hfj-metro: #c0434b;
+$hfj-boat: #3a6f9c;
+$hfj-hidden: #9aa3ad;
+$hfj-double: $gh-orange;
+$hfj-tickets: (taxi: $hfj-taxi, bus: $hfj-bus, metro: $hfj-metro, hidden: $hfj-hidden, double: $hfj-double);
 
 [x-cloak] {
     display: none !important;
 }
 
 // Board layout: phone = moves, map, the rest; desktop = map left, moves + the rest right
-.sc-layout {
+.hfj-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "turn" "map" "side";
     gap: 1rem;
 
     @include media-breakpoint-up(lg) {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
         grid-template-rows: auto 1fr;
         grid-template-areas: "map turn" "map side";
         column-gap: 1rem;
@@ -46,38 +48,47 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
     }
 }
 
-// Map: scrolls on small screens (zoomed in), fits the column from md up
-.sc-map {
+// Map: the board image with the live layer (pawns, targets) on top, same viewBox.
+// Scrolls on small screens (zoomed in), fits the column from md up.
+.hfj-map {
     overflow: auto;
-    max-height: 72vh;
-    background-color: #15181b;
+    max-height: 75vh;
+    background-color: #2b2118;
     -webkit-overflow-scrolling: touch;
 
-    &__svg {
-        display: block;
+    &__stage {
+        position: relative;
         width: 100%;
-        height: auto;
+        aspect-ratio: 1600 / 1100;
     }
 
-    @include media-breakpoint-down(md) {
-        &__svg {
-            width: 1050px;
-            max-width: none;
-        }
+    &__base,
+    &__svg {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
 
-        &--fit .sc-map__svg {
-            width: 100%;
-        }
+    &__base {
+        object-fit: contain;
+        user-select: none;
+    }
+
+    // Zoomed in (default on phones): the board at a readable size, scroll around it
+    &--zoom &__stage {
+        width: 1500px;
     }
 }
 
 // Stations the current player may move to
-.sc-target {
+.hfj-target {
     fill: rgba($gh-orange, .12);
     stroke: $gh-orange;
     stroke-width: 3;
     cursor: pointer;
-    animation: sc-pulse 1.4s ease-in-out infinite;
+    animation: hfj-pulse 1.4s ease-in-out infinite;
     outline: none;
 
     &:hover,
@@ -89,37 +100,38 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
     }
 }
 
-@keyframes sc-pulse {
+@keyframes hfj-pulse {
     0%, 100% { stroke-opacity: 1; }
     50% { stroke-opacity: .35; }
 }
 
-.sc-pawn {
+.hfj-pawn {
     pointer-events: none;   // clicks go through to the station / target underneath
 
     &__halo {
         opacity: 0;
     }
 
-    &--me .sc-pawn__halo,
-    &--active .sc-pawn__halo {
+    &--me .hfj-pawn__halo,
+    &--active .hfj-pawn__halo {
         opacity: 1;
     }
 
-    &--active .sc-pawn__halo {
-        animation: sc-pulse 1.4s ease-in-out infinite;
+    &--active .hfj-pawn__halo {
+        animation: hfj-pulse 1.4s ease-in-out infinite;
     }
 
-    &--surfaced .sc-pawn__halo {
+    &--surfaced .hfj-pawn__halo {
         opacity: 1;
         stroke-width: 5;
-        animation: sc-pulse .9s ease-in-out infinite;
+        animation: hfj-pulse .9s ease-in-out infinite;
     }
 }
 
-.sc-legend {
+.hfj-legend {
     display: flex;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
     font-size: .8rem;
     color: rgba($white, .7);
 
@@ -132,13 +144,14 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
         vertical-align: middle;
     }
 
-    &__item--taxi::before { border-top: 3px solid $sc-taxi; }
-    &__item--bus::before { border-top: 7px solid rgba($sc-bus, .7); }
-    &__item--metro::before { border-top: 3px dashed $sc-metro; }
+    &__item--taxi::before { border-top: 3px solid $hfj-taxi; }
+    &__item--bus::before { border-top: 7px solid rgba($hfj-bus, .7); }
+    &__item--metro::before { border-top: 3px dashed $hfj-metro; }
+    &__item--boat::before { border-top: 3px dotted $hfj-boat; }
 }
 
 // Who am I / round tracker
-.sc-role {
+.hfj-role {
     display: flex;
     align-items: center;
     gap: .75rem;
@@ -148,7 +161,7 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
     color: $white;
 }
 
-.sc-round {
+.hfj-round {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -162,7 +175,7 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
 }
 
 // Side panels
-.sc-panel {
+.hfj-panel {
     padding: .75rem;
     background-color: $gh-card-header;
     color: $white;
@@ -182,7 +195,7 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
 }
 
 // Tickets
-.sc-ticket {
+.hfj-ticket {
     display: inline-flex;
     align-items: center;
     gap: .35rem;
@@ -190,16 +203,21 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
     font-weight: 700;
     color: $gh-bg;
 
-    @each $name, $color in $sc-tickets {
+    @each $name, $color in $hfj-tickets {
         &--#{$name} {
             background-color: $color;
         }
     }
 
+    &--bus,
+    &--metro {
+        color: $white;
+    }
+
     &--hidden {
         background-color: #0d0d0f;
         color: $white;
-        box-shadow: inset 0 0 0 1px $sc-hidden;
+        box-shadow: inset 0 0 0 1px $hfj-hidden;
     }
 
     &--empty {
@@ -214,7 +232,7 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
 }
 
 // Possible moves
-.sc-moves {
+.hfj-moves {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -222,7 +240,7 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
     overflow-y: auto;
 }
 
-.sc-move {
+.hfj-move {
     display: flex;
     align-items: center;
     gap: .6rem;
@@ -245,13 +263,13 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
         width: 2.4rem;
         height: 2.4rem;
         border-radius: 50%;
-        border: 2px solid $sc-taxi;
+        border: 2px solid $hfj-taxi;
         background-color: #262b31;
         font-weight: 700;
     }
 }
 
-.sc-ticket-btn {
+.hfj-ticket-btn {
     display: inline-flex;
     align-items: center;
     gap: .35rem;
@@ -262,7 +280,7 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
     color: $gh-bg;
     cursor: pointer;
 
-    @each $name, $color in $sc-tickets {
+    @each $name, $color in $hfj-tickets {
         &--#{$name} {
             background-color: $color;
 
@@ -272,10 +290,15 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
         }
     }
 
+    &--bus,
+    &--metro {
+        color: $white;
+    }
+
     &--hidden {
         background-color: #0d0d0f;
         color: $white;
-        box-shadow: inset 0 0 0 1px $sc-hidden;
+        box-shadow: inset 0 0 0 1px $hfj-hidden;
 
         &:hover:not(:disabled) {
             background-color: #000;
@@ -289,7 +312,7 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
 }
 
 // The Shadow's travel log: one cell per round
-.sc-log {
+.hfj-log {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 4px;
@@ -309,7 +332,7 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
         color: rgba($white, .9);
         font-size: 1rem;
 
-        @each $name, $color in $sc-tickets {
+        @each $name, $color in $hfj-tickets {
             &--#{$name} {
                 background-color: rgba($color, .25);
                 box-shadow: inset 0 -3px 0 $color;
@@ -355,7 +378,7 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
         right: 3px;
         font-size: .6rem;
         font-weight: 700;
-        color: $sc-double;
+        color: $hfj-double;
     }
 
     &__eye {
@@ -365,13 +388,13 @@ $sc-tickets: (taxi: $sc-taxi, bus: $sc-bus, metro: $sc-metro, hidden: $sc-hidden
 }
 
 // Players and their tickets
-.sc-players {
+.hfj-players {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.sc-player {
+.hfj-player {
     display: flex;
     align-items: center;
     gap: .6rem;
